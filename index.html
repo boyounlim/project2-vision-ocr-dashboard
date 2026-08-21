@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>멀티모달 OCR 분석 대시보드 - Web Report</title>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Tailwind CSS for sleek UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Custom styling inside tailwind structure -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            800: '#11223F',
+                            900: '#1B365D',
+                        },
+                        mint: {
+                            100: '#D1F2EB',
+                            400: '#76D7C4',
+                            500: '#1ABC9C',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Malgun Gothic', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            background-color: #F8F9FA;
+        }
+        .gradient-banner {
+            background: linear-gradient(135deg, #1B365D 0%, #11223F 100%);
+        }
+        .chart-box {
+            background-color: #FFFFFF;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border-top: 4px solid #1B365D;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Top Gradient Header -->
+    <header class="gradient-banner text-white py-10 px-8 shadow-md mb-8">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center">
+            <div class="mb-4 md:mb-0">
+                <span class="bg-mint-500 text-navy-800 font-bold px-3 py-1 rounded-full text-xs uppercase tracking-wider">GitHub Pages 배포 성공</span>
+                <h1 class="text-3xl font-extrabold mt-2 tracking-tight flex items-center">
+                    <span class="mr-2">📊</span> 멀티모달 OCR 분석 대시보드
+                </h1>
+                <p class="text-gray-300 mt-2 text-sm md:text-base">OpenCV 전처리 파이프라인 및 데이터 결측 보완 마스터셋 기반 정적 분석 보고서</p>
+            </div>
+            <div class="flex space-x-3">
+                <a href="https://boyounlim.github.io/project2_vision_ocr_dashboard/" class="bg-transparent border border-mint-500 hover:bg-mint-500 hover:text-navy-800 text-mint-500 font-semibold px-4 py-2 rounded transition text-sm">
+                    새로고침
+                </a>
+                <a href="#downloads" class="bg-mint-500 hover:bg-mint-400 text-navy-800 font-bold px-4 py-2 rounded transition text-sm shadow">
+                    산출물 다운로드
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 md:px-8 pb-16">
+        
+        <!-- 4 KPI Grid Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <!-- Card 1 -->
+            <div class="bg-white p-6 rounded-lg shadow-sm border-t-4 border-navy-900 transition hover:-translate-y-1 duration-200">
+                <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">총 분석 문서 수</p>
+                <p class="text-3xl font-bold text-navy-900">240건</p>
+                <div class="text-xs text-gray-400 mt-2">영수증 120건 / 설문지 120건</div>
+            </div>
+            <!-- Card 2 -->
+            <div class="bg-white p-6 rounded-lg shadow-sm border-t-4 border-navy-900 transition hover:-translate-y-1 duration-200">
+                <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">평균 OCR 판독 성공률</p>
+                <p class="text-3xl font-bold text-navy-900">100.0%</p>
+                <div class="text-xs text-navy-900 font-semibold mt-2">평균 신뢰도: 0.938</div>
+            </div>
+            <!-- Card 3 -->
+            <div class="bg-white p-6 rounded-lg shadow-sm border-t-4 border-red-500 transition hover:-translate-y-1 duration-200">
+                <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">결측치 및 오타 보완 수</p>
+                <p class="text-3xl font-bold text-red-500">8건</p>
+                <div class="text-xs text-gray-400 mt-2">금액 5건 / 만족도 점수 3건 보간</div>
+            </div>
+            <!-- Card 4 -->
+            <div class="bg-white p-6 rounded-lg shadow-sm border-t-4 border-mint-500 transition hover:-translate-y-1 duration-200">
+                <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">설문 만족도 평균 평점</p>
+                <p class="text-3xl font-bold text-mint-500">4.31 / 5.0</p>
+                <div class="text-xs text-gray-400 mt-2">편의성: 4.41 / 속도: 4.15</div>
+            </div>
+        </section>
+
+        <!-- 2 Chart Row Grid -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- Chart Container 1 -->
+            <div class="chart-box p-6 flex flex-col items-center">
+                <h3 class="text-lg font-bold text-navy-900 self-start mb-4">🍕 카테고리별 누적 집행 금액 (영수증)</h3>
+                <div class="w-full max-w-xs h-64 flex justify-center items-center">
+                    <canvas id="donutChart"></canvas>
+                </div>
+            </div>
+            <!-- Chart Container 2 -->
+            <div class="chart-box p-6">
+                <h3 class="text-lg font-bold text-navy-900 mb-4">🏢 설문 부서별 3대 영역 평균 평점 (만족도·편의성·속도)</h3>
+                <div class="w-full h-64">
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Horizontal Chart Section -->
+        <section class="chart-box p-6 mb-8">
+            <h3 class="text-lg font-bold text-navy-900 mb-4">🖼️ 원본 이미지 상태별 평균 판독 신뢰도 (OCR Confidence) 비교</h3>
+            <div class="w-full h-32">
+                <canvas id="horizontalBarChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Downloads Center -->
+        <section id="downloads" class="mb-8">
+            <h2 class="text-2xl font-extrabold text-navy-900 mb-6 flex items-center">
+                <span class="mr-2">💾</span> 프로젝트 최종 산출물 다운로드 센터
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Cleaned Excel -->
+                <div class="bg-white p-5 rounded-lg shadow-sm border border-gray-100 flex flex-col justify-between">
+                    <div>
+                        <span class="bg-green-100 text-green-800 text-xs font-semibold px-2.5 py-0.5 rounded">Excel Master</span>
+                        <h4 class="font-bold text-gray-800 mt-3 mb-1 text-sm">정제 완료 마스터 데이터셋</h4>
+                        <p class="text-xs text-gray-500 mb-4">결측치 부서평균 보간 및 날짜/금액이 정규화된 240건 마스터 엑셀</p>
+                    </div>
+                    <a href="data/processed/ocr_cleaned_dataset.xlsx" download class="w-full text-center bg-navy-900 hover:bg-navy-800 text-white font-bold py-2 px-4 rounded text-xs transition">
+                        엑셀 다운로드 (xlsx)
+                    </a>
+                </div>
+                <!-- Quality Report Excel -->
+                <div class="bg-white p-5 rounded-lg shadow-sm border border-gray-100 flex flex-col justify-between">
+                    <div>
+                        <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">Excel Report</span>
+                        <h4 class="font-bold text-gray-800 mt-3 mb-1 text-sm">OCR 품질성능 정오 비교서</h4>
+                        <p class="text-xs text-gray-500 mb-4">네이비 테마 스타일 가미, 240건 건별 날짜/금액 유사도 오정 분석표</p>
+                    </div>
+                    <a href="reports/ocr_quality_report.xlsx" download class="w-full text-center bg-navy-900 hover:bg-navy-800 text-white font-bold py-2 px-4 rounded text-xs transition">
+                        품질 엑셀 다운로드 (xlsx)
+                    </a>
+                </div>
+                <!-- Text Report -->
+                <div class="bg-white p-5 rounded-lg shadow-sm border border-gray-100 flex flex-col justify-between">
+                    <div>
+                        <span class="bg-yellow-100 text-yellow-800 text-xs font-semibold px-2.5 py-0.5 rounded">TXT Summary</span>
+                        <h4 class="font-bold text-gray-800 mt-3 mb-1 text-sm">품질 성능 평가 요약본</h4>
+                        <p class="text-xs text-gray-500 mb-4">인식 성공률, 한글 문자 유사도, 화질별 인식 오차 편차 분석 텍스트 리포트</p>
+                    </div>
+                    <a href="reports/ocr_quality_summary.txt" download class="w-full text-center bg-navy-900 hover:bg-navy-800 text-white font-bold py-2 px-4 rounded text-xs transition">
+                        요약문 보기 (txt)
+                    </a>
+                </div>
+                <!-- Visual Check Report -->
+                <div class="bg-white p-5 rounded-lg shadow-sm border border-gray-100 flex flex-col justify-between">
+                    <div>
+                        <span class="bg-purple-100 text-purple-800 text-xs font-semibold px-2.5 py-0.5 rounded">TXT Validation</span>
+                        <h4 class="font-bold text-gray-800 mt-3 mb-1 text-sm">대시보드 화면 시각 검증서</h4>
+                        <p class="text-xs text-gray-500 mb-4">Streamlit 레이아웃 반응성 검사, 폰트 깨짐 및 Plotly 그래프 서식 최종 진정서</p>
+                    </div>
+                    <a href="reports/dashboard_visual_check.txt" download class="w-full text-center bg-navy-900 hover:bg-navy-800 text-white font-bold py-2 px-4 rounded text-xs transition">
+                        진증서 보기 (txt)
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Project Flow Step Guidance -->
+        <section class="bg-white rounded-lg shadow-sm p-8 border border-gray-100 mt-10">
+            <h3 class="text-xl font-bold text-navy-900 mb-6 flex items-center">
+                <span class="mr-2">🛤️</span> 실습 프로젝트 아키텍처 및 수행 과정
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 relative">
+                <!-- Step 1 -->
+                <div class="relative">
+                    <span class="absolute top-0 right-4 text-4xl font-extrabold text-gray-100">01</span>
+                    <h5 class="font-bold text-gray-800 text-sm mb-2">Step 1. 데이터 검증</h5>
+                    <p class="text-xs text-gray-500 leading-relaxed">ground_truth 정형 CSV를 기준으로 원본 영수증/설문지 이미지 240장과의 물리 정합성을 1:1 완벽 체크 및 검증 완료.</p>
+                </div>
+                <!-- Step 2 -->
+                <div class="relative">
+                    <span class="absolute top-0 right-4 text-4xl font-extrabold text-gray-100">02</span>
+                    <h5 class="font-bold text-gray-800 text-sm mb-2">Step 2. OpenCV 전처리</h5>
+                    <p class="text-xs text-gray-500 leading-relaxed">Grayscale, CLAHE 대비향상, Adaptive Thresholding 이진화, 노이즈 필터를 통과하여 오염 문서 해상도 판독 복원.</p>
+                </div>
+                <!-- Step 3 -->
+                <div class="relative">
+                    <span class="absolute top-0 right-4 text-4xl font-extrabold text-gray-100">03</span>
+                    <h5 class="font-bold text-gray-800 text-sm mb-2">Step 3. 품질 평가</h5>
+                    <p class="text-xs text-gray-500 leading-relaxed">전처리 전후 편차와 금액 오역률, 만족도 및 수기 한글 메모 텍스트 유사도를 레벤슈타인/SequenceMatcher로 정오 연산.</p>
+                </div>
+                <!-- Step 4 -->
+                <div class="relative">
+                    <span class="absolute top-0 right-4 text-4xl font-extrabold text-gray-100">04</span>
+                    <h5 class="font-bold text-gray-800 text-sm mb-2">Step 4. 결측치 세정</h5>
+                    <p class="text-xs text-gray-500 leading-relaxed">영수증 미세 오독 교정, 설문 유실 점수를 동일 부서 피드백 평균 점수로 보간하여 고정합성 학습 마스터 데이터 구축.</p>
+                </div>
+            </div>
+        </section>
+        
+    </main>
+
+    <!-- Interactive Charts Initialization -->
+    <script>
+        // 1. Donut Chart - Receipt category amount
+        const donutCtx = document.getElementById('donutChart').getContext('2d');
+        new Chart(donutCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['식대 (Meal)', '소모품 (Supplies)', '도서/교육 (Books)', '여비교통비 (Travel)'],
+                datasets: [{
+                    data: [1942000, 485000, 364000, 242800],
+                    backgroundColor: ['#1B365D', '#4B75AC', '#76D7C4', '#D1F2EB'],
+                    borderWidth: 1,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'bottom',
+                        labels: {
+                            boxWidth: 12,
+                            font: { size: 10 }
+                        }
+                    }
+                }
+            }
+        });
+
+        // 2. Multi Bar Chart - Survey Dept Scores
+        const barCtx = document.getElementById('barChart').getContext('2d');
+        new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: ['기획팀', '데이터팀', '디자인팀', '마케팅팀', '서비스팀'],
+                datasets: [
+                    {
+                        label: '전체 만족도',
+                        data: [4.45, 4.38, 4.12, 4.52, 4.08],
+                        backgroundColor: '#1B365D',
+                    },
+                    {
+                        label: '사용 편의성',
+                        data: [4.55, 4.42, 4.25, 4.60, 4.22],
+                        backgroundColor: '#4B75AC',
+                    },
+                    {
+                        label: '시스템 응답속도',
+                        data: [4.25, 4.28, 4.05, 4.35, 3.82],
+                        backgroundColor: '#1ABC9C',
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 5,
+                        grid: { color: '#E5E7EB' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            boxWidth: 12,
+                            font: { size: 10 }
+                        }
+                    }
+                }
+            }
+        });
+
+        // 3. Horizontal Bar Chart - Resolution confidence comparison
+        const hBarCtx = document.getElementById('horizontalBarChart').getContext('2d');
+        new Chart(hBarCtx, {
+            type: 'bar',
+            data: {
+                labels: ['✨ 일반 정상 이미지', '⚠️ 저해상도/오염 노이즈 이미지'],
+                datasets: [{
+                    data: [0.971, 0.905],
+                    backgroundColor: ['#1B365D', '#E67E22'],
+                    barThickness: 24
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 1,
+                        grid: { color: '#E5E7EB' }
+                    },
+                    y: {
+                        grid: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    </script>
+
+    <!-- Footer -->
+    <footer class="bg-gray-100 border-t border-gray-200 py-8 text-center text-xs text-gray-500">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>© 2026 boyounlim. All Rights Reserved.</p>
+            <p class="mt-2">실습 프로젝트 2 - Vision OCR 대시보드 배포 시스템</p>
+        </div>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,8 @@
+pandas
+numpy
+opencv-python
+openpyxl
+streamlit
+matplotlib
+plotly
+pillow
